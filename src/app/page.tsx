@@ -1,69 +1,137 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  Activity,
+  ArrowRight,
+  BookOpen,
+  Bot,
+  Brain,
+  Cpu,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+import { DemoLaunchButton } from "@/components/auth/DemoLaunchButton";
 
-export default function Home() {
+const CAPABILITIES = [
+  {
+    icon: Bot,
+    title: "Agent Studio & Playground",
+    description:
+      "Compose specialized AI agents with custom system instructions, assigned models, memories, skills, and live execution traces.",
+  },
+  {
+    icon: Cpu,
+    title: "Multi-Provider LLM Routing",
+    description:
+      "Connect Google Gemini and OpenAI keys with AES-256-GCM server-side encryption and real-time connection testing.",
+  },
+  {
+    icon: Brain,
+    title: "Persistent Memory & Markdown Skills",
+    description:
+      "Attach reusable context memories and structured Markdown skill playbooks to any agent in your workspace.",
+  },
+  {
+    icon: Wrench,
+    title: "Read-Only Gmail Integration",
+    description:
+      "Connect Gmail via Google OAuth 2.0 so agents can search and analyze inbox threads safely with read-only permissions.",
+  },
+  {
+    icon: Activity,
+    title: "Transparent Execution Logs",
+    description:
+      "Inspect every run's real execution steps, tool calls, duration, model used, and errors in full detail.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "User-Isolated Data",
+    description:
+      "Protected Next.js routes, HTTP-only JWT sessions, and per-user MongoDB isolation across every resource.",
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="border-b border-border bg-surface/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+          <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-white">
+              <Sparkles className="h-3.5 w-3.5" />
+            </span>
+            <span>Agentra</span>
+          </Link>
+
+          <nav aria-label="Primary" className="flex items-center gap-2.5">
+            <Link
+              href="/login"
+              className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted transition hover:bg-surface-muted hover:text-foreground"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              Sign in
+            </Link>
+            <Link
+              href="/register"
+              className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-medium text-white transition hover:brightness-110"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Get started
+            </Link>
+          </nav>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      <main className="flex-1">
+        <section className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted">
+              <BookOpen className="h-3.5 w-3.5 text-indigo-400" />
+              AI Agent Builder Platform
+            </span>
+            <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-5xl">
+              Build, equip, and observe AI agents in one workspace.
+            </h1>
+            <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+              Configure Gemini and OpenAI providers, attach persistent memories and
+              Markdown skills, connect Gmail read-only tools, and inspect every
+              execution trace.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <DemoLaunchButton />
+              <Link
+                href="/register"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-surface px-5 text-sm font-medium transition hover:bg-surface-muted"
+              >
+                Create account
+                <ArrowRight className="h-4 w-4 text-muted" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CAPABILITIES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article
+                  key={item.title}
+                  className="rounded-xl border border-border bg-surface p-5"
+                >
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface-muted text-indigo-400">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <h2 className="mt-3.5 text-sm font-semibold">{item.title}</h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                    {item.description}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-border py-5 text-center text-xs text-muted">
+        Agentra · Next.js App Router · MongoDB · Gemini &amp; OpenAI
+      </footer>
     </div>
   );
 }

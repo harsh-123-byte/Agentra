@@ -229,13 +229,13 @@ export function AgentStudioClient() {
           {filteredAgents.map((agent) => (
             <article
               key={agent.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5 transition hover:border-zinc-600"
+              className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 transition hover:border-foreground/25"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <Link
                     href={`/agents/${agent.id}`}
-                    className="text-sm font-semibold text-foreground hover:text-indigo-400"
+                    className="text-sm font-semibold text-foreground hover:text-brand-accent"
                   >
                     {agent.name}
                   </Link>
@@ -248,11 +248,11 @@ export function AgentStudioClient() {
                   {agent.description}
                 </p>
 
-                <dl className="mt-4 grid grid-cols-2 gap-2 rounded-lg border border-border bg-background p-3 text-[11px]">
+                <dl className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-border bg-background p-3 text-[11px]">
                   <div>
                     <dt className="text-muted">Assigned LLM</dt>
                     <dd className="mt-0.5 flex items-center gap-1 truncate font-medium text-foreground">
-                      <Cpu className="h-3 w-3 shrink-0 text-indigo-400" />
+                      <Cpu className="h-3 w-3 shrink-0 text-brand-accent" />
                       <span className="truncate">
                         {agent.llmConfigName || agent.modelName}
                       </span>

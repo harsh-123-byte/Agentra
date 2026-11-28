@@ -157,13 +157,13 @@ export function ToolsClient() {
                 <CardContent className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-indigo-400">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-brand-accent">
                         <Mail className="h-5 w-5" />
                       </span>
                       <div>
                         <div className="flex items-center gap-2">
                           <h2 className="text-sm font-semibold">{tool.name}</h2>
-                          <Badge tone={tool.readOnly ? "neutral" : "indigo"}>
+                          <Badge tone={tool.readOnly ? "neutral" : "teal"}>
                             {tool.readOnly ? "Read-only" : "Read & Send"}
                           </Badge>
                         </div>
@@ -263,7 +263,7 @@ export function ToolsClient() {
           <div className="space-y-5">
             <div className="flex items-center justify-between rounded-xl border border-border bg-background p-4">
               <div className="flex items-center gap-3">
-                <Mail className="h-5 w-5 text-indigo-400" />
+                <Mail className="h-5 w-5 text-brand-accent" />
                 <div>
                   <p className="text-sm font-semibold">{detailTool.name}</p>
                   <p className="text-xs text-muted">
@@ -276,8 +276,8 @@ export function ToolsClient() {
               </Badge>
             </div>
 
-            <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/5 p-3.5 text-xs text-indigo-200">
-              <p className="flex items-center gap-1.5 font-semibold">
+            <div className="rounded-xl border border-brand/30 bg-brand/10 p-3.5 text-xs text-foreground">
+              <p className="flex items-center gap-1.5 font-semibold text-brand-accent">
                 <ShieldAlert className="h-4 w-4 shrink-0" />
                 {detailTool.readOnly
                   ? "Read-Only Access Active"

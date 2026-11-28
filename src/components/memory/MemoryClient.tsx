@@ -210,13 +210,13 @@ export function MemoryClient() {
           {filtered.map((mem) => (
             <article
               key={mem.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5"
+              className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     href={`/memory/${mem.id}`}
-                    className="text-sm font-semibold text-foreground hover:text-indigo-400"
+                    className="text-sm font-semibold text-foreground hover:text-brand-accent"
                   >
                     {mem.title}
                   </Link>
@@ -227,7 +227,7 @@ export function MemoryClient() {
                 {mem.description ? (
                   <p className="mt-1 text-xs text-muted">{mem.description}</p>
                 ) : null}
-                <p className="mt-3 line-clamp-3 rounded-lg border border-border bg-background p-3 font-mono text-xs text-foreground/85">
+                <p className="mt-3 line-clamp-3 rounded-xl border border-border bg-background p-3 font-mono text-xs text-foreground/85">
                   {mem.content}
                 </p>
 
@@ -236,7 +236,7 @@ export function MemoryClient() {
                     <span className="text-[11px] text-muted">Unassigned</span>
                   ) : (
                     mem.assignedAgents.map((a) => (
-                      <Badge key={a.id} tone="indigo">
+                      <Badge key={a.id} tone="teal">
                         {a.name}
                       </Badge>
                     ))

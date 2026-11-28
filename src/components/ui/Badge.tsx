@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type BadgeTone =
   | "neutral"
-  | "indigo"
+  | "teal"
   | "emerald"
   | "amber"
   | "rose"
@@ -10,11 +10,11 @@ export type BadgeTone =
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: "border-border bg-surface-muted text-muted",
-  indigo: "border-indigo-500/30 bg-indigo-500/10 text-indigo-300",
-  emerald: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-  amber: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-  rose: "border-rose-500/30 bg-rose-500/10 text-rose-400",
-  sky: "border-sky-500/30 bg-sky-500/10 text-sky-400",
+  teal: "border-brand/35 bg-brand/10 text-brand-accent",
+  emerald: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  amber: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  rose: "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400",
+  sky: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
 };
 
 export function Badge({
@@ -28,7 +28,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>

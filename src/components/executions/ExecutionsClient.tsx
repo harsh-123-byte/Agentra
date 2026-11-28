@@ -204,7 +204,7 @@ export function ExecutionsClient() {
           {filtered.map((exec) => (
             <tr key={exec.id} className="hover:bg-surface-muted/40">
               <td className="px-4 py-3 text-xs font-semibold whitespace-nowrap">
-                <Link href={`/agents/${exec.agentId}`} className="hover:text-indigo-400">
+                <Link href={`/agents/${exec.agentId}`} className="hover:text-brand-accent">
                   {exec.agentName}
                 </Link>
               </td>

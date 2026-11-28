@@ -9,7 +9,7 @@ import {
   Mail,
   RefreshCw,
   Send,
-  Sparkles,
+  Wand2,
   Unlink,
 } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/http/client";
@@ -233,7 +233,7 @@ export function InboxClient() {
             href="/jobs"
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
           >
-            <Briefcase className="h-4 w-4 text-indigo-400" />
+            <Briefcase className="h-4 w-4 text-brand-accent" />
             Job Auto-Apply
           </Link>
           {connection?.connected ? (
@@ -374,7 +374,7 @@ export function InboxClient() {
                       {analyzing ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Sparkles className="h-3.5 w-3.5" />
+                        <Wand2 className="h-3.5 w-3.5" />
                       )}
                       AI Triage
                     </button>

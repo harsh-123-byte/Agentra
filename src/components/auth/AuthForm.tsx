@@ -3,8 +3,9 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Sparkles } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/http/client";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/Button";
 import type { PublicUser } from "@/types/auth";
 
@@ -102,15 +103,15 @@ export function AuthForm({ mode, initialError, redirectTo }: AuthFormProps) {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-7 shadow-2xl">
-      <Link href="/" className="inline-flex items-center gap-2 font-semibold tracking-tight">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
-          <Sparkles className="h-4 w-4" />
+    <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-7">
+      <Link href="/" className="inline-flex items-center gap-2 font-medium tracking-tight">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-brand-accent">
+          <BrandMark className="h-4 w-4" />
         </span>
-        <span className="text-base">Agentra</span>
+        <span className="text-[15px]">agentra</span>
       </Link>
 
-      <h1 className="mt-5 text-xl font-semibold tracking-tight">
+      <h1 className="mt-5 font-serif text-2xl font-normal tracking-tight">
         {isRegister ? "Create your workspace" : "Welcome back"}
       </h1>
       <p className="mt-1 text-xs text-muted">
@@ -301,14 +302,14 @@ export function AuthForm({ mode, initialError, redirectTo }: AuthFormProps) {
         {isRegister ? (
           <>
             Already have an account?{" "}
-            <Link href="/login" className="font-medium text-indigo-400 hover:underline">
+            <Link href="/login" className="font-medium text-brand-accent hover:underline">
               Sign in
             </Link>
           </>
         ) : (
           <>
             New to Agentra?{" "}
-            <Link href="/register" className="font-medium text-indigo-400 hover:underline">
+            <Link href="/register" className="font-medium text-brand-accent hover:underline">
               Create an account
             </Link>
           </>

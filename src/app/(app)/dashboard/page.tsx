@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   ArrowRight,
+  ArrowUp,
   BookOpen,
   Bot,
   Brain,
+  Briefcase,
   Cpu,
+  Mail,
   Play,
   Plus,
   Wrench,
@@ -17,7 +21,6 @@ import { apiFetch } from "@/lib/http/client";
 import { useWorkspaceUser } from "@/components/layout/WorkspaceUserContext";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -25,16 +28,23 @@ import { DataTable } from "@/components/ui/Table";
 import type { DashboardSummaryDTO } from "@/types/api";
 
 export default function DashboardPage() {
+  const router = useRouter();
   const user = useWorkspaceUser();
   const [summary, setSummary] = useState<DashboardSummaryDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [quickPrompt, setQuickPrompt] = useState("");
+  const [selectedAgentId, setSelectedAgentId] = useState("");
 
   useEffect(() => {
     let active = true;
     apiFetch<DashboardSummaryDTO>("/api/dashboard")
       .then((data) => {
-        if (active) setSummary(data);
+        if (!active) return;
+        setSummary(data);
+        if (data.recentAgents[0]) {
+          setSelectedAgentId((prev) => prev || data.recentAgents[0].id);
+        }
       })
       .catch((err) => {
         if (active) {
@@ -51,18 +61,33 @@ export default function DashboardPage() {
     };
   }, []);
 
+  function handleQuickRun(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const targetId = selectedAgentId || summary?.recentAgents[0]?.id;
+    if (!targetId) {
+      router.push("/agents?new=1");
+      return;
+    }
+    const query = quickPrompt.trim();
+    router.push(
+      query
+        ? `/agents/${targetId}/playground?q=${encodeURIComponent(query)}`
+        : `/agents/${targetId}/playground`
+    );
+  }
+
   const firstName = user?.name.split(" ")[0] ?? "Operator";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
-        title={`Welcome back, ${firstName}`}
-        description="Monitor your AI agents, configured LLM providers, connected tools, and recent execution activity."
+        title={`Good to see you, ${firstName}`}
+        description="Command center for your AI agents, models, Gmail workflows, and execution logs."
         action={
           <Link href="/agents?new=1">
             <Button size="md">
               <Plus className="h-4 w-4" />
-              Create New Agent
+              New Agent
             </Button>
           </Link>
         }
@@ -71,7 +96,7 @@ export default function DashboardPage() {
       {error ? (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+          className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-500 dark:text-rose-300"
         >
           {error}
         </div>
@@ -79,11 +104,8 @@ export default function DashboardPage() {
 
       {loading ? (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Skeleton key={i} className="h-24" />
-            ))}
-          </div>
+          <Skeleton className="h-28" />
+          <Skeleton className="h-20" />
           <div className="grid gap-6 lg:grid-cols-2">
             <Skeleton className="h-64" />
             <Skeleton className="h-64" />
@@ -92,12 +114,12 @@ export default function DashboardPage() {
       ) : summary ? (
         <>
           {!summary.readiness.mongodbConfigured ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-200">
               <span>
                 <strong>Local Workspace Mode:</strong>{" "}
                 <code className="font-mono">MONGODB_URI</code> is not set in{" "}
-                <code className="font-mono">.env.local</code>. Data is persisted in memory
-                for this session.
+                <code className="font-mono">.env.local</code>. Data is stored in memory for
+                this session.
               </span>
               <Link href="/settings" className="font-medium underline">
                 View integration status
@@ -105,8 +127,80 @@ export default function DashboardPage() {
             </div>
           ) : null}
 
-          {/* Statistics */}
-          <section aria-label="Workspace statistics" className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Perplexity-Style Quick Launch Prompt Bar */}
+          <form
+            onSubmit={handleQuickRun}
+            className="rounded-2xl border border-border bg-surface p-4 transition focus-within:border-brand-accent/70"
+          >
+            <label htmlFor="dashboard-quick-prompt" className="sr-only">
+              Run an instruction with an agent
+            </label>
+            <input
+              id="dashboard-quick-prompt"
+              type="text"
+              value={quickPrompt}
+              onChange={(e) => setQuickPrompt(e.target.value)}
+              placeholder={
+                summary.recentAgents.length > 0
+                  ? "Give an instruction to an agent (e.g., Summarize my unread emails and deadlines)…"
+                  : "Create your first agent to start running instructions…"
+              }
+              className="w-full bg-transparent text-sm text-foreground placeholder:text-muted/70 focus:outline-none"
+            />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {summary.recentAgents.length > 0 ? (
+                  <select
+                    aria-label="Select agent"
+                    value={selectedAgentId}
+                    onChange={(e) => setSelectedAgentId(e.target.value)}
+                    className="h-7 rounded-full border border-border bg-background px-3 text-xs text-foreground"
+                  >
+                    {summary.recentAgents.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.modelName})
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
+
+                {[
+                  { label: "Inbox", href: "/inbox", icon: Mail },
+                  { label: "Job Auto-Apply", href: "/jobs", icon: Briefcase },
+                  { label: "Models", href: "/llms", icon: Cpu },
+                  { label: "Tools", href: "/tools", icon: Wrench },
+                  { label: "Memory", href: "/memory", icon: Brain },
+                  { label: "Skills", href: "/skills", icon: BookOpen },
+                ].map((chip) => {
+                  const Icon = chip.icon;
+                  return (
+                    <Link
+                      key={chip.label}
+                      href={chip.href}
+                      className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs text-muted transition hover:border-brand-accent/50 hover:text-foreground"
+                    >
+                      <Icon className="h-3 w-3 text-brand-accent" />
+                      {chip.label}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <button
+                type="submit"
+                aria-label="Launch agent playground"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:brightness-110"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+            </div>
+          </form>
+
+          {/* Hairline-Divided Telemetry Strip */}
+          <section
+            aria-label="Workspace statistics"
+            className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x"
+          >
             {[
               {
                 label: "Total Agents",
@@ -133,7 +227,7 @@ export default function DashboardPage() {
                 href: "/tools",
               },
               {
-                label: "Total Executions",
+                label: "Executions",
                 value: summary.stats.totalExecutions,
                 icon: Activity,
                 href: "/executions",
@@ -144,13 +238,13 @@ export default function DashboardPage() {
                 <Link
                   key={stat.label}
                   href={stat.href}
-                  className="rounded-xl border border-border bg-surface p-4 transition hover:border-zinc-600"
+                  className="p-4 transition hover:bg-surface-muted/50"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-muted">{stat.label}</span>
-                    <Icon className="h-4 w-4 text-muted" />
+                  <div className="flex items-center justify-between text-xs text-muted">
+                    <span>{stat.label}</span>
+                    <Icon className="h-3.5 w-3.5 text-brand-accent" />
                   </div>
-                  <p className="mt-2.5 text-2xl font-semibold tabular-nums">
+                  <p className="mt-2 font-serif text-2xl font-normal tabular-nums text-foreground">
                     {stat.value}
                   </p>
                 </Link>
@@ -158,12 +252,11 @@ export default function DashboardPage() {
             })}
           </section>
 
-          {/* Onboarding Empty State when no agents exist */}
           {summary.stats.totalAgents === 0 ? (
             <EmptyState
               icon={Bot}
               title="Create your first AI agent"
-              description="Agents combine an LLM configuration, system instructions, persistent memories, Markdown skills, and read-only tools like Gmail."
+              description="Agents combine an LLM configuration, system instructions, persistent memories, Markdown skills, and Gmail tools."
               action={
                 <>
                   <Link href="/agents?new=1">
@@ -180,40 +273,6 @@ export default function DashboardPage() {
             />
           ) : null}
 
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-              <CardDescription>
-                Jump directly into creating agents, connecting providers, or building reusable context.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-              {[
-                { label: "Create Agent", href: "/agents?new=1", icon: Bot },
-                { label: "Add LLM", href: "/llms?new=1", icon: Cpu },
-                { label: "Connect Gmail", href: "/tools", icon: Wrench },
-                { label: "Create Memory", href: "/memory?new=1", icon: Brain },
-                { label: "Create Skill", href: "/skills?new=1", icon: BookOpen },
-              ].map((qa) => {
-                const Icon = qa.icon;
-                return (
-                  <Link
-                    key={qa.label}
-                    href={qa.href}
-                    className="flex items-center justify-between rounded-lg border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition hover:bg-surface-muted"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Icon className="h-3.5 w-3.5 text-indigo-400" />
-                      {qa.label}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-muted" />
-                  </Link>
-                );
-              })}
-            </CardContent>
-          </Card>
-
           {/* Recent Agents & Recent Executions */}
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="space-y-3">
@@ -221,9 +280,9 @@ export default function DashboardPage() {
                 <h2 className="text-sm font-semibold">Recent Agents</h2>
                 <Link
                   href="/agents"
-                  className="text-xs font-medium text-indigo-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent hover:underline"
                 >
-                  View all
+                  View all <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
               {summary.recentAgents.length === 0 ? (
@@ -235,14 +294,14 @@ export default function DashboardPage() {
               ) : (
                 <DataTable
                   caption="Recent agents"
-                  headers={["Agent", "LLM", "Status", "Updated", "Actions"]}
+                  headers={["Agent", "Model", "Status", "Updated", "Run"]}
                 >
                   {summary.recentAgents.map((agent) => (
                     <tr key={agent.id} className="hover:bg-surface-muted/40">
                       <td className="px-4 py-3">
                         <Link
                           href={`/agents/${agent.id}`}
-                          className="font-medium text-foreground hover:text-indigo-400"
+                          className="font-medium text-foreground hover:text-brand-accent"
                         >
                           {agent.name}
                         </Link>
@@ -251,7 +310,6 @@ export default function DashboardPage() {
                         </p>
                       </td>
                       <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                        {agent.provider === "gemini" ? "Gemini" : "OpenAI"} ·{" "}
                         <span className="font-mono">{agent.modelName}</span>
                       </td>
                       <td className="px-4 py-3">
@@ -266,7 +324,7 @@ export default function DashboardPage() {
                         <Link href={`/agents/${agent.id}/playground`}>
                           <Button size="sm" variant="secondary">
                             <Play className="h-3 w-3" />
-                            Run
+                            Open
                           </Button>
                         </Link>
                       </td>
@@ -281,9 +339,9 @@ export default function DashboardPage() {
                 <h2 className="text-sm font-semibold">Recent Executions</h2>
                 <Link
                   href="/executions"
-                  className="text-xs font-medium text-indigo-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent hover:underline"
                 >
-                  View all
+                  View all <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
               {summary.recentExecutions.length === 0 ? (
@@ -295,7 +353,7 @@ export default function DashboardPage() {
               ) : (
                 <DataTable
                   caption="Recent executions"
-                  headers={["Agent", "Instruction", "Status", "Duration", "Date", "Action"]}
+                  headers={["Agent", "Instruction", "Status", "Duration", "Date", "Log"]}
                 >
                   {summary.recentExecutions.map((exec) => (
                     <tr key={exec.id} className="hover:bg-surface-muted/40">
@@ -327,7 +385,7 @@ export default function DashboardPage() {
                       <td className="px-4 py-3">
                         <Link href={`/executions/${exec.id}`}>
                           <Button size="sm" variant="ghost">
-                            Details
+                            Inspect
                           </Button>
                         </Link>
                       </td>

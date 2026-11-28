@@ -19,7 +19,7 @@ function renderInline(text: string): ReactNode[] {
       tokens.push(
         <code
           key={key++}
-          className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-indigo-300"
+          className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-brand-accent"
         >
           {token.slice(1, -1)}
         </code>
@@ -43,7 +43,7 @@ function renderInline(text: string): ReactNode[] {
           href={match[3]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-indigo-400 underline underline-offset-2 hover:text-indigo-300"
+          className="text-brand-accent underline underline-offset-2 hover:brightness-110"
         >
           {match[2]}
         </a>
@@ -72,7 +72,7 @@ function CodeBlock({ code, language }: { code: string; language?: string }) {
   }
 
   return (
-    <div className="my-3 overflow-hidden rounded-lg border border-border bg-[#0b0b0f]">
+    <div className="my-3 overflow-hidden rounded-xl border border-border bg-rail">
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5 text-[11px] text-muted">
         <span className="font-mono">{language || "code"}</span>
         <button

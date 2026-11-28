@@ -258,7 +258,7 @@ function AgentFormBody({
             </h2>
             <Link
               href="/llms?new=1"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent hover:underline"
             >
               Add LLM <ExternalLink className="h-3 w-3" />
             </Link>
@@ -274,7 +274,7 @@ function AgentFormBody({
                   <p className="font-medium">No saved LLM configuration found</p>
                   <p className="mt-0.5 text-muted">
                     Add a Gemini or OpenAI configuration on the{" "}
-                    <Link href="/llms?new=1" className="text-indigo-400 underline">
+                    <Link href="/llms?new=1" className="text-brand-accent underline">
                       LLMs page
                     </Link>{" "}
                     to test and bind an API key, or choose a default model below (requires server env key).
@@ -330,7 +330,7 @@ function AgentFormBody({
               {selectedLlm ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs">
                   <span className="inline-flex items-center gap-2">
-                    <Cpu className="h-3.5 w-3.5 text-indigo-400" />
+                    <Cpu className="h-3.5 w-3.5 text-brand-accent" />
                     <span className="font-medium">
                       {selectedLlm.provider === "gemini" ? "Google Gemini" : "OpenAI"}
                     </span>
@@ -364,7 +364,7 @@ function AgentFormBody({
             </h2>
             <Link
               href="/tools"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent hover:underline"
             >
               Manage tools <ExternalLink className="h-3 w-3" />
             </Link>
@@ -420,7 +420,7 @@ function AgentFormBody({
             </h2>
             <Link
               href="/memory?new=1"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent hover:underline"
             >
               New memory <ExternalLink className="h-3 w-3" />
             </Link>
@@ -471,7 +471,7 @@ function AgentFormBody({
             </h2>
             <Link
               href="/skills?new=1"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent hover:underline"
             >
               New skill <ExternalLink className="h-3 w-3" />
             </Link>

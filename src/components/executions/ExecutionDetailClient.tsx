@@ -177,7 +177,7 @@ export function ExecutionDetailClient({ executionId }: { executionId: string }) 
                   <dd className="mt-0.5 font-medium">
                     <Link
                       href={`/agents/${execution.agentId}`}
-                      className="text-indigo-400 hover:underline"
+                      className="text-brand-accent hover:underline"
                     >
                       {execution.agentName}
                     </Link>
@@ -186,7 +186,7 @@ export function ExecutionDetailClient({ executionId }: { executionId: string }) 
                 <div>
                   <dt className="text-muted">LLM Used</dt>
                   <dd className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px]">
-                    <Cpu className="h-3.5 w-3.5 text-indigo-400" />
+                    <Cpu className="h-3.5 w-3.5 text-brand-accent" />
                     {execution.llmConfigName
                       ? `${execution.llmConfigName} (${execution.modelName})`
                       : `${execution.provider} / ${execution.modelName}`}

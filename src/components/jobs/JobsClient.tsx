@@ -11,9 +11,9 @@ import {
   FileText,
   Mail,
   RefreshCw,
+  ScanSearch,
   Send,
   ShieldAlert,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/http/client";
@@ -54,7 +54,7 @@ const STATUS_META: Record<
   pending_approval: { label: "Pending Approval", tone: "amber" },
   draft_created: { label: "Gmail Draft Saved", tone: "sky" },
   applied_email: { label: "Applied via Email", tone: "emerald" },
-  portal_action_required: { label: "Portal Link Ready", tone: "indigo" },
+  portal_action_required: { label: "Portal Link Ready", tone: "teal" },
   applied_manual: { label: "Applied Manually", tone: "emerald" },
   skipped: { label: "Skipped", tone: "neutral" },
   failed: { label: "Send Failed", tone: "rose" },
@@ -64,7 +64,7 @@ const GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
 
 function matchScoreTone(score: number): BadgeTone {
   if (score >= 80) return "emerald";
-  if (score >= 60) return "indigo";
+  if (score >= 60) return "teal";
   return "amber";
 }
 
@@ -427,7 +427,7 @@ export function JobsClient() {
                     {appliedCount} Applied · {actionNeededCount} Ready
                   </p>
                 </div>
-                <Badge tone="indigo">{applications.length} Total</Badge>
+                <Badge tone="teal">{applications.length} Total</Badge>
               </CardContent>
             </Card>
           </div>
@@ -479,7 +479,7 @@ export function JobsClient() {
                   <p className="mx-auto mt-1 max-w-md text-xs text-muted">
                     Save your Candidate Profile, connect Gmail, and click{" "}
                     <strong>Sync &amp; Scan Gmail</strong> (or sync from{" "}
-                    <Link href="/inbox" className="text-indigo-400 hover:underline">
+                    <Link href="/inbox" className="text-brand-accent hover:underline">
                       Inbox
                     </Link>
                     ). Agentra will scan incoming emails and prepare or send applications.
@@ -497,7 +497,7 @@ export function JobsClient() {
                       loading={scanning}
                       onClick={() => void handleScanNow(false)}
                     >
-                      <Sparkles className="h-3.5 w-3.5" />
+                      <ScanSearch className="h-3.5 w-3.5" />
                       Scan Cached Emails
                     </Button>
                   </div>
@@ -841,9 +841,9 @@ export function JobsClient() {
             </div>
 
             {selectedJob.applicationUrl ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand/30 bg-brand/10 p-3 text-xs">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-indigo-300">
+                  <p className="font-semibold text-brand-accent">
                     External Application Portal Detected
                   </p>
                   <p className="truncate text-muted">{selectedJob.applicationUrl}</p>

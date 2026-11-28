@@ -53,7 +53,7 @@ export function PageHeader({
             ))}
           </nav>
         ) : null}
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="font-serif text-2xl font-normal tracking-tight text-foreground sm:text-[28px]">
           {title}
         </h1>
         {description ? (
@@ -70,7 +70,7 @@ export function PageHeader({
               <button
                 type="button"
                 aria-label="Open account menu"
-                className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition hover:bg-surface-muted"
+                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition hover:bg-surface-muted"
               >
                 <Avatar name={user.name} src={user.avatarUrl} size="sm" />
                 <span className="max-w-28 truncate">{user.name}</span>

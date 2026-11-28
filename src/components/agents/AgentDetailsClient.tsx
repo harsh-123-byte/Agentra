@@ -170,7 +170,7 @@ export function AgentDetailsClient({ agentId }: { agentId: string }) {
                 <div>
                   <dt className="text-muted">Selected LLM</dt>
                   <dd className="mt-1 flex items-center gap-1.5 font-medium">
-                    <Cpu className="h-3.5 w-3.5 text-indigo-400" />
+                    <Cpu className="h-3.5 w-3.5 text-brand-accent" />
                     {agent.llmConfigName || agent.modelName}
                   </dd>
                 </div>
@@ -259,7 +259,7 @@ export function AgentDetailsClient({ agentId }: { agentId: string }) {
                   <ul className="space-y-2">
                     {assignedMemories.map((m) => (
                       <li key={m.id} className="rounded-lg border border-border bg-background p-3 text-xs">
-                        <Link href={`/memory/${m.id}`} className="font-medium hover:text-indigo-400">
+                        <Link href={`/memory/${m.id}`} className="font-medium hover:text-brand-accent">
                           {m.title}
                         </Link>
                         <p className="mt-1 line-clamp-2 text-muted">{m.content}</p>
@@ -281,7 +281,7 @@ export function AgentDetailsClient({ agentId }: { agentId: string }) {
                   <ul className="space-y-2">
                     {assignedSkills.map((s) => (
                       <li key={s.id} className="rounded-lg border border-border bg-background p-3 text-xs">
-                        <Link href={`/skills/${s.id}`} className="font-medium hover:text-indigo-400">
+                        <Link href={`/skills/${s.id}`} className="font-medium hover:text-brand-accent">
                           {s.name}
                         </Link>
                         <p className="mt-1 line-clamp-2 text-muted">{s.description}</p>

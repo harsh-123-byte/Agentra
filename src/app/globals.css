@@ -3,34 +3,46 @@
 :root {
   color-scheme: dark;
 
-  --surface-canvas-dark: #09090b;
-  --surface-card-dark: #111115;
-  --surface-elevated-dark: #18181f;
-  --surface-canvas-light: #fafafa;
+  /* Perplexity Web Matte Obsidian Dark Palette */
+  --surface-canvas-dark: #191a1a;
+  --surface-rail-dark: #202222;
+  --surface-card-dark: #202222;
+  --surface-elevated-dark: #282a2a;
+
+  /* Perplexity Web Warm Paper Light Palette */
+  --surface-canvas-light: #fcfcf9;
+  --surface-rail-light: #f3f3ee;
   --surface-card-light: #ffffff;
-  --surface-elevated-light: #f4f4f5;
+  --surface-elevated-light: #eaeae4;
 
-  --text-primary-dark: #f4f4f5;
-  --text-secondary-dark: #a1a1aa;
-  --text-primary-light: #09090b;
-  --text-secondary-light: #52525b;
+  --text-primary-dark: #ececec;
+  --text-secondary-dark: #8e9090;
+  --text-primary-light: #13343b;
+  --text-secondary-light: #646767;
 
-  --border-dark: #23232c;
-  --border-light: #e4e4f7;
+  --border-dark: #2e3030;
+  --border-light: #e2e2dc;
 
-  --brand-dark: #6366f1;
-  --brand-light: #4f46e5;
+  /* Perplexity Teal: #20808d fills pass WCAG AA with white text; #20b8cd accents pass on dark */
+  --brand-dark: #20808d;
+  --brand-accent-dark: #20b8cd;
+  --brand-light: #20808d;
+  --brand-accent-light: #196b77;
 
   --background: var(--surface-canvas-dark);
+  --rail: var(--surface-rail-dark);
   --surface: var(--surface-card-dark);
   --surface-muted: var(--surface-elevated-dark);
   --foreground: var(--text-primary-dark);
   --muted-foreground: var(--text-secondary-dark);
   --border-color: var(--border-dark);
   --brand: var(--brand-dark);
-  --scrollbar-track: #111115;
-  --scrollbar-thumb: #2e2e38;
+  --brand-accent: var(--brand-accent-dark);
+  --scrollbar-track: #191a1a;
+  --scrollbar-thumb: #353737;
+
   --font-sans-stack: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif-stack: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, Cambria, "Times New Roman", serif;
   --font-mono-stack: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   accent-color: var(--brand);
@@ -40,40 +52,47 @@
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
   --background: var(--surface-canvas-light);
+  --rail: var(--surface-rail-light);
   --surface: var(--surface-card-light);
   --surface-muted: var(--surface-elevated-light);
   --foreground: var(--text-primary-light);
   --muted-foreground: var(--text-secondary-light);
-  --border-color: #e4e4e7;
+  --border-color: var(--border-light);
   --brand: var(--brand-light);
-  --scrollbar-track: #f4f4f5;
-  --scrollbar-thumb: #a1a1aa;
+  --brand-accent: var(--brand-accent-light);
+  --scrollbar-track: #f3f3ee;
+  --scrollbar-thumb: #c4c4bc;
 }
 
 @media (prefers-color-scheme: light) {
   :root:has(> head > meta[name="color-scheme"][content="light dark"]) {
     color-scheme: light;
     --background: var(--surface-canvas-light);
+    --rail: var(--surface-rail-light);
     --surface: var(--surface-card-light);
     --surface-muted: var(--surface-elevated-light);
     --foreground: var(--text-primary-light);
     --muted-foreground: var(--text-secondary-light);
-    --border-color: #e4e4e7;
+    --border-color: var(--border-light);
     --brand: var(--brand-light);
-    --scrollbar-track: #f4f4f5;
-    --scrollbar-thumb: #a1a1aa;
+    --brand-accent: var(--brand-accent-light);
+    --scrollbar-track: #f3f3ee;
+    --scrollbar-thumb: #c4c4bc;
   }
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-rail: var(--rail);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted-foreground);
   --color-border: var(--border-color);
   --color-brand: var(--brand);
+  --color-brand-accent: var(--brand-accent);
   --font-sans: var(--font-sans-stack);
+  --font-serif: var(--font-serif-stack);
   --font-mono: var(--font-mono-stack);
 }
 
@@ -101,13 +120,22 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background-color: rgb(0 0 0 / 0.68);
+    background-color: rgb(0 0 0 / 0.65);
     backdrop-filter: blur(4px);
   }
 
   :is(input, select, textarea, button, a):focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--brand-accent);
     outline-offset: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(input, select, textarea, button, a):focus-visible {
+    outline: 2px solid Highlight;
+  }
+  [role="tab"][aria-selected="true"]::after {
+    border-block-end-color: Highlight;
   }
 }
 
@@ -136,7 +164,7 @@
   content: "";
   position: absolute;
   inset: auto 0 0;
-  border-block-end: 2px solid var(--brand);
+  border-block-end: 2px solid var(--brand-accent);
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
@@ -148,5 +176,4 @@
   margin: -1px !important;
   padding: 0 !important;
   border: 0 !important;
-  white-space: nowrap !important;
 }

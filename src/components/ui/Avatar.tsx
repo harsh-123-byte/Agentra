@@ -30,7 +30,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-brand/15 font-semibold text-indigo-300 ${sizeCls}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-brand/15 font-semibold text-brand-accent ${sizeCls}`}
     >
       {initials || "A"}
     </span>

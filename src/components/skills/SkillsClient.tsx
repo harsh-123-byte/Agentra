@@ -241,13 +241,13 @@ export function SkillsClient() {
           {filtered.map((skill) => (
             <article
               key={skill.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5"
+              className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     href={`/skills/${skill.id}`}
-                    className="text-sm font-semibold text-foreground hover:text-indigo-400"
+                    className="text-sm font-semibold text-foreground hover:text-brand-accent"
                   >
                     {skill.name}
                   </Link>
@@ -262,7 +262,7 @@ export function SkillsClient() {
                     <span className="text-[11px] text-muted">Unassigned</span>
                   ) : (
                     skill.assignedAgents.map((a) => (
-                      <Badge key={a.id} tone="indigo">
+                      <Badge key={a.id} tone="teal">
                         {a.name}
                       </Badge>
                     ))

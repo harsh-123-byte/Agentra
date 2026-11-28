@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-surface/80">
+      <header className="border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2 text-sm font-semibold">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-white">
-              <Sparkles className="h-3.5 w-3.5" />
+          <Link href="/" className="flex items-center gap-2 text-sm font-medium">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-surface text-brand-accent">
+              <BrandMark className="h-4 w-4" />
             </span>
-            <span>Agentra</span>
+            <span>agentra</span>
           </Link>
-          <Link href="/login" className="text-xs font-medium text-indigo-400 hover:underline">
+          <Link href="/login" className="text-xs font-medium text-brand-accent hover:underline">
             Sign in
           </Link>
         </div>

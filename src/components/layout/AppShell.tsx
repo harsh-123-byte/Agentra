@@ -17,22 +17,23 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Settings,
-  Sparkles,
   Wrench,
   X,
 } from "lucide-react";
 import { apiFetch } from "@/lib/http/client";
 import { Avatar } from "@/components/ui/Avatar";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { Dropdown, DropdownItem } from "@/components/ui/Dropdown";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { WorkspaceUserProvider } from "./WorkspaceUserContext";
 import type { PublicUser } from "@/types/auth";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/agents", label: "Agents", icon: Bot },
-  { href: "/llms", label: "LLMs", icon: Cpu },
+  { href: "/llms", label: "Models", icon: Cpu },
   { href: "/tools", label: "Tools", icon: Wrench },
   { href: "/inbox", label: "Inbox", icon: Mail },
   { href: "/jobs", label: "Job Apply", icon: Briefcase },
@@ -66,10 +67,35 @@ export function AppShell({
     }
   }
 
+  function renderNewAgentButton(isMobile = false) {
+    const isCompact = collapsed && !isMobile;
+    const btn = (
+      <Link
+        href="/agents?new=1"
+        onClick={() => setMobileNavOpen(false)}
+        className={`mb-4 flex items-center rounded-full border border-border bg-background text-xs font-medium text-foreground transition hover:border-brand-accent/60 hover:bg-surface-muted ${
+          isCompact ? "h-9 w-9 justify-center px-0" : "h-9 justify-between px-3.5"
+        }`}
+      >
+        <span className="inline-flex items-center gap-2">
+          <Plus className="h-3.5 w-3.5 text-brand-accent" />
+          {!isCompact ? <span>New Agent</span> : null}
+        </span>
+        {!isCompact ? (
+          <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted">
+            N
+          </span>
+        ) : null}
+      </Link>
+    );
+
+    return isCompact ? <Tooltip label="New Agent">{btn}</Tooltip> : btn;
+  }
+
   function renderNavLinks(isMobile = false) {
     const isCompact = collapsed && !isMobile;
     return (
-      <nav aria-label="Workspace navigation" className="space-y-1">
+      <nav aria-label="Workspace navigation" className="space-y-0.5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active =
@@ -80,17 +106,18 @@ export function AppShell({
               href={item.href}
               onClick={() => setMobileNavOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`flex h-9 items-center rounded-lg text-sm font-medium transition ${
+              className={`flex h-9 items-center rounded-lg text-[13px] font-medium transition ${
                 isCompact ? "w-9 justify-center px-0" : "gap-2.5 px-2.5"
               } ${
                 active
-                  ? "bg-surface-muted text-foreground border border-border"
-                  : "text-muted border border-transparent hover:bg-surface-muted/60 hover:text-foreground"
+                  ? "bg-surface-muted text-foreground"
+                  : "text-muted hover:bg-surface-muted/60 hover:text-foreground"
               }`}
             >
               <Icon
+                strokeWidth={1.75}
                 className={`h-4 w-4 shrink-0 ${
-                  active ? "text-indigo-400" : "text-muted"
+                  active ? "text-brand-accent" : "text-muted"
                 }`}
               />
               {!isCompact ? <span className="truncate">{item.label}</span> : null}
@@ -122,7 +149,7 @@ export function AppShell({
             <button
               type="button"
               aria-label="Open profile menu"
-              className={`flex w-full items-center rounded-lg p-1.5 text-left transition hover:bg-surface-muted ${
+              className={`flex w-full items-center rounded-full p-1.5 text-left transition hover:bg-surface-muted ${
                 isCompact ? "justify-center" : "justify-between gap-2"
               }`}
             >
@@ -180,24 +207,24 @@ export function AppShell({
 
   return (
     <WorkspaceUserProvider user={user}>
-      <div className="flex min-h-screen flex-col md:flex-row">
+      <div className="flex min-h-screen flex-col bg-background md:flex-row">
         {/* Mobile Header */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface/95 px-4 py-3 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-rail/95 px-4 py-3 backdrop-blur md:hidden">
           <Link
             href="/dashboard"
-            className="flex items-center gap-2 text-sm font-semibold tracking-tight"
+            className="flex items-center gap-2 text-sm font-medium tracking-tight"
           >
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-white">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-brand-accent">
+              <BrandMark className="h-4 w-4" />
             </span>
-            <span>Agentra</span>
+            <span>agentra</span>
           </Link>
           <button
             type="button"
             onClick={() => setMobileNavOpen((prev) => !prev)}
             aria-expanded={mobileNavOpen}
             aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background"
           >
             {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -210,28 +237,29 @@ export function AppShell({
               onClick={() => setMobileNavOpen(false)}
               className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             />
-            <aside className="relative z-50 flex w-64 max-w-[80vw] flex-col justify-between border-r border-border bg-surface p-4">
+            <aside className="relative z-50 flex w-64 max-w-[80vw] flex-col justify-between border-r border-border bg-rail p-4">
               <div>
-                <div className="mb-5 flex items-center justify-between">
+                <div className="mb-4 flex items-center justify-between">
                   <Link
                     href="/dashboard"
                     onClick={() => setMobileNavOpen(false)}
-                    className="flex items-center gap-2 text-sm font-semibold"
+                    className="flex items-center gap-2 text-sm font-medium tracking-tight"
                   >
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-white">
-                      <Sparkles className="h-3.5 w-3.5" />
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-brand-accent">
+                      <BrandMark className="h-4 w-4" />
                     </span>
-                    <span>Agentra</span>
+                    <span>agentra</span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => setMobileNavOpen(false)}
                     aria-label="Close navigation menu"
-                    className="rounded-lg p-1 text-muted hover:text-foreground"
+                    className="rounded-full p-1 text-muted hover:text-foreground"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
+                {renderNewAgentButton(true)}
                 {renderNavLinks(true)}
               </div>
               {renderProfileFooter(true)}
@@ -239,34 +267,34 @@ export function AppShell({
           </div>
         ) : null}
 
-        {/* Desktop Fixed Collapsible Sidebar */}
+        {/* Desktop Collapsible Perplexity Rail */}
         <aside
-          className={`hidden shrink-0 border-r border-border bg-surface transition-[width] duration-200 md:block ${
-            collapsed ? "w-16" : "w-60"
+          className={`hidden shrink-0 border-r border-border bg-rail transition-[width] duration-200 md:block ${
+            collapsed ? "w-16" : "w-56"
           }`}
         >
           <div className="sticky top-0 flex h-screen flex-col justify-between p-3">
             <div>
               <div
-                className={`mb-5 flex items-center ${
+                className={`mb-4 flex items-center ${
                   collapsed ? "flex-col gap-2" : "justify-between px-1"
                 }`}
               >
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-2 text-sm font-semibold tracking-tight"
+                  className="flex items-center gap-2 text-[15px] font-medium tracking-tight text-foreground"
                 >
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-                    <Sparkles className="h-3.5 w-3.5" />
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-brand-accent">
+                    <BrandMark className="h-4 w-4" />
                   </span>
-                  {!collapsed ? <span>Agentra</span> : null}
+                  {!collapsed ? <span>agentra</span> : null}
                 </Link>
                 <button
                   type="button"
                   onClick={() => setCollapsed((prev) => !prev)}
                   aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                   title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted transition hover:bg-surface-muted hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted transition hover:bg-surface-muted hover:text-foreground"
                 >
                   {collapsed ? (
                     <PanelLeftOpen className="h-4 w-4" />
@@ -275,15 +303,16 @@ export function AppShell({
                   )}
                 </button>
               </div>
+              {renderNewAgentButton(false)}
               {renderNavLinks(false)}
             </div>
             {renderProfileFooter(false)}
           </div>
         </aside>
 
-        {/* Main Content */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        {/* Quiet Editorial Focus Canvas */}
+        <div className="flex min-w-0 flex-1 flex-col bg-background">
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-7 sm:px-8 sm:py-9">
             {children}
           </main>
         </div>

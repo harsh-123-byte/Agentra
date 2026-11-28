@@ -40,7 +40,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
     },
     in_progress: {
       label: "In Progress",
-      cls: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+      cls: "bg-brand/12 text-brand-accent",
     },
     done: {
       label: "Done",
@@ -67,7 +67,7 @@ export function EmailCategoryBadge({ category }: { category: EmailCategory }) {
     fyi: { label: "FYI", cls: "bg-sky-500/15 text-sky-700 dark:text-sky-300" },
     newsletter: {
       label: "Newsletter",
-      cls: "bg-purple-500/15 text-purple-700 dark:text-purple-300",
+      cls: "bg-stone-500/15 text-stone-700 dark:text-stone-300",
     },
     other: { label: "Other", cls: "bg-slate-500/15 text-slate-700 dark:text-slate-300" },
   };

@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             ) : item.tone === "error" ? (
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" />
             )}
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-foreground">{item.title}</p>

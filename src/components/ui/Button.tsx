@@ -14,21 +14,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand text-white border border-transparent hover:brightness-110 shadow-xs",
+    "bg-brand text-white border border-transparent hover:brightness-110",
   secondary:
-    "bg-surface-muted text-foreground border border-border hover:bg-surface-muted/80",
+    "bg-surface-muted text-foreground border border-border hover:border-foreground/20",
   outline:
     "bg-transparent text-foreground border border-border hover:bg-surface-muted",
   ghost:
     "bg-transparent text-muted border border-transparent hover:bg-surface-muted hover:text-foreground",
   danger:
-    "bg-rose-600/15 text-rose-400 border border-rose-500/30 hover:bg-rose-600/25",
+    "bg-rose-600/10 text-rose-500 dark:text-rose-400 border border-rose-500/25 hover:bg-rose-600/20",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs rounded-lg gap-1.5",
-  md: "h-9 px-3.5 text-sm rounded-lg gap-2",
-  lg: "h-11 px-5 text-sm rounded-xl gap-2",
+  sm: "h-8 px-3 text-xs rounded-full gap-1.5",
+  md: "h-9 px-4 text-sm rounded-full gap-2",
+  lg: "h-11 px-5 text-sm rounded-full gap-2",
 };
 
 export function Button({

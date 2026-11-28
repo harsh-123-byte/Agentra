@@ -12,8 +12,8 @@ import {
   Pencil,
   PlugZap,
   Plus,
-  Sparkles,
   Trash2,
+  Zap,
 } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/http/client";
 import { getDefaultModelForProvider, getModelsForProvider } from "@/lib/llm/catalog";
@@ -388,8 +388,8 @@ export function LLMsClient() {
                   {
                     id: "gemini",
                     label: "Google Gemini",
-                    sub: "Gemini 2.5 Flash & Pro",
-                    icon: Sparkles,
+                    sub: "Gemini 3.8 Flash & Hydrogen",
+                    icon: Zap,
                   },
                   {
                     id: "openai",
@@ -413,7 +413,7 @@ export function LLMsClient() {
                         : "border-border bg-background hover:bg-surface-muted/40"
                     }`}
                   >
-                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" />
                     <div>
                       <p className="text-xs font-semibold">{opt.label}</p>
                       <p className="text-[11px] text-muted">{opt.sub}</p>

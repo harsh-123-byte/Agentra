@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/http/client";
 
 export function DemoLaunchButton() {
@@ -33,14 +33,14 @@ export function DemoLaunchButton() {
         type="button"
         onClick={handleLaunch}
         disabled={loading}
-        className="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-4 text-xs font-medium text-white transition hover:brightness-110 disabled:opacity-60"
       >
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
-          <Sparkles className="h-4 w-4" />
+          <ArrowRight className="h-3.5 w-3.5" />
         )}
-        Open Local Workspace
+        Open Workspace
       </button>
       {error ? (
         <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{error}</p>

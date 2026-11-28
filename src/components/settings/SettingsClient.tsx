@@ -274,7 +274,7 @@ export function SettingsClient() {
                         : "border-border bg-background text-muted hover:text-foreground"
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0 text-indigo-400" />
+                    <Icon className="h-4 w-4 shrink-0 text-brand-accent" />
                     <span>{option.label}</span>
                   </button>
                 );

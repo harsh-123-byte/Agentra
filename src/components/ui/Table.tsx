@@ -14,7 +14,7 @@ export function DataTable({
       tabIndex={0}
       role="region"
       aria-label={caption}
-      className="agentra-table-wrap rounded-xl border border-border bg-surface"
+      className="agentra-table-wrap rounded-2xl border border-border bg-surface"
     >
       <table className="w-full border-collapse text-left text-sm">
         <caption className="visually-hidden">{caption}</caption>

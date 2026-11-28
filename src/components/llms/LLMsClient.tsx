@@ -41,7 +41,7 @@ export function LLMsClient() {
   const [editing, setEditing] = useState<LLMConfigDTO | null>(null);
   const [name, setName] = useState("");
   const [provider, setProvider] = useState<LLMProviderId>("gemini");
-  const [modelName, setModelName] = useState("gemini-3.8-flash");
+  const [modelName, setModelName] = useState("gemini-3.5-flash-lite");
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [description, setDescription] = useState("");
@@ -76,7 +76,7 @@ export function LLMsClient() {
     setEditing(null);
     setName("");
     setProvider("gemini");
-    setModelName("gemini-3.8-flash");
+    setModelName("gemini-3.5-flash-lite");
     setApiKey("");
     setShowKey(false);
     setDescription("");

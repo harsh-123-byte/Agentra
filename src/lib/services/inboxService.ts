@@ -185,7 +185,7 @@ export async function analyzeCachedEmail(params: {
       ? getDemoAgentById(params.userId, params.agentId)
       : null;
     const provider = params.provider ?? agent?.provider ?? "gemini";
-    const model = params.model ?? agent?.modelName ?? "gemini-3.8-flash";
+    const model = params.model ?? agent?.modelName ?? "gemini-3.5-flash-lite";
 
     const { analysis } = await LLMService.analyzeEmail({
       provider,
@@ -243,7 +243,7 @@ export async function analyzeCachedEmail(params: {
   }
 
   let provider: LLMProviderId = params.provider ?? "gemini";
-  let model = params.model ?? "gemini-3.8-flash";
+  let model = params.model ?? "gemini-3.5-flash-lite";
   let systemPrompt: string | undefined;
   let resolvedAgentId: Types.ObjectId | undefined;
 

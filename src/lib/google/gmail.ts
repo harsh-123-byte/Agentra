@@ -89,7 +89,7 @@ export async function fetchGmailInboxMessages(
   const listResponse = await gmail.users.messages.list({
     userId: "me",
     maxResults,
-    labelIds: ["INBOX"],
+    q: "-in:spam -in:trash -in:sent -in:drafts",
   });
 
   const messageRefs = listResponse.data.messages ?? [];

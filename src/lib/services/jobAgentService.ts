@@ -133,7 +133,7 @@ async function resolveScanLlm(
   if (serverEnv.geminiApiKey) {
     return {
       provider: "gemini",
-      modelName: "gemini-3.8-flash",
+      modelName: "gemini-3.5-flash-lite",
       apiKey: serverEnv.geminiApiKey,
     };
   }
@@ -282,7 +282,10 @@ export async function processUserEmailsForJobOpenings(
     skippedLowMatchCount: 0,
   };
 
-  for (const email of candidateEmails) {
+  let failedCount = 0;
+  let firstFailureReason = "";
+
+  const scanOneEmail = async (email: (typeof candidateEmails)[number]) => {
     summary.scannedCount += 1;
 
     try {
@@ -300,14 +303,14 @@ export async function processUserEmailsForJobOpenings(
       await markEmailJobScanned(userId, email.gmailMessageId);
 
       if (!analysis.isJobOpening) {
-        continue;
+        return;
       }
 
       summary.detectedJobsCount += 1;
 
       if (analysis.matchScore < profile.minMatchScore) {
         summary.skippedLowMatchCount += 1;
-        continue;
+        return;
       }
 
       const cleanRecipient = extractCleanEmail(analysis.recipientEmail);
@@ -450,11 +453,23 @@ export async function processUserEmailsForJobOpenings(
         errorMessage,
       });
     } catch (err) {
+      failedCount += 1;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!firstFailureReason) firstFailureReason = msg;
       console.error(
         `[Agentra] Job scan failed for message ${email.gmailMessageId}:`,
         err
       );
     }
+  };
+
+  const BATCH_SIZE = 4;
+  for (let i = 0; i < candidateEmails.length; i += BATCH_SIZE) {
+    await Promise.all(candidateEmails.slice(i, i + BATCH_SIZE).map(scanOneEmail));
+  }
+
+  if (failedCount > 0 && summary.detectedJobsCount === 0) {
+    summary.reason = `${failedCount} email(s) could not be scanned: ${firstFailureReason.slice(0, 160)}`;
   }
 
   return summary;

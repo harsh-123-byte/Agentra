@@ -25,7 +25,9 @@ import {
 import { fetchGmailInboxMessages } from "@/lib/google/gmail";
 import { LLMService } from "@/lib/llm/service";
 import { resolveLLMKeyForUser } from "./llmConfigService";
-import { getGmailConnectionStatus } from "./inboxService";
+import { getGmailConnectionStatus, listCachedEmails } from "./inboxService";
+import { getCandidateProfile, isCandidateProfileReady } from "./profileService";
+import { listJobApplications } from "./jobAgentService";
 import { toExecutionDTO } from "./executionService";
 import { AppError } from "@/lib/http/responses";
 import type {
@@ -317,109 +319,169 @@ export async function runUserAgent(params: {
 
   recordStep("Reading agent configuration", `Loaded "${agent.name}" (${agent.modelName}).`);
 
-  // Resolve assigned Memories (real data only)
-  const memorySections: string[] = [];
-  if (agent.memoryIds.length > 0) {
-    if (!serverEnv.mongodbUri) {
-      const allMemories = listDemoMemories(params.userId);
-      const assigned = allMemories.filter((m) => agent.memoryIds.includes(m.id));
-      for (const mem of assigned) {
-        memorySections.push(`### Memory: ${mem.title}\n${mem.content}`);
-      }
-      recordStep(
-        "Retrieving assigned memory",
-        `Loaded ${assigned.length} assigned memory record(s).`
-      );
-    } else {
-      const memDocs = await MemoryModel.find({
-        _id: { $in: agent.memoryIds.map((id) => new Types.ObjectId(id)) },
-        userId: new Types.ObjectId(params.userId),
-      });
-      for (const mem of memDocs) {
-        memorySections.push(`### Memory: ${mem.title}\n${mem.content}`);
-      }
-      recordStep(
-        "Retrieving assigned memory",
-        `Loaded ${memDocs.length} assigned memory record(s).`
-      );
-    }
-  }
+  // Fetch Memories, Skills, Gmail (+ Candidate Profile/Jobs), LLM Key, and Thread History in parallel
+  const hasGmailTool = agent.tools.includes("gmail");
 
-  // Resolve assigned Skills (real data only)
-  const skillSections: string[] = [];
-  if (agent.skillIds.length > 0) {
-    if (!serverEnv.mongodbUri) {
-      const allSkills = listDemoSkills(params.userId);
-      const assigned = allSkills.filter((s) => agent.skillIds.includes(s.id));
-      for (const sk of assigned) {
-        skillSections.push(`### Skill: ${sk.name}\n${sk.instructionsMarkdown}`);
-      }
-      recordStep(
-        "Loading assigned skills",
-        `Applied ${assigned.length} skill instruction set(s).`
-      );
-    } else {
-      const skillDocs = await SkillModel.find({
-        _id: { $in: agent.skillIds.map((id) => new Types.ObjectId(id)) },
-        userId: new Types.ObjectId(params.userId),
-      });
-      for (const sk of skillDocs) {
-        skillSections.push(`### Skill: ${sk.name}\n${sk.instructionsMarkdown}`);
-      }
-      recordStep(
-        "Loading assigned skills",
-        `Applied ${skillDocs.length} skill instruction set(s).`
-      );
-    }
-  }
-
-  // Execute Gmail read-only tool ONLY if assigned AND connected
-  let gmailContextSection = "";
-  if (agent.tools.includes("gmail")) {
-    const gmailStatus = await getGmailConnectionStatus(params.userId);
-    if (gmailStatus.connected && serverEnv.mongodbUri && serverEnv.googleClientId) {
-      try {
-        recordStep("Executing Gmail search", "Fetching recent messages from connected Gmail.");
-        const messages = await fetchGmailInboxMessages(params.userId, 5);
-        const formatted = messages
-          .map(
-            (m, idx) =>
-              `${idx + 1}. From: ${m.from} | Subject: ${m.subject} | Date: ${m.receivedAt.toISOString()}\nSnippet: ${m.snippet}`
+  const memoriesPromise: Promise<string[]> =
+    agent.memoryIds.length > 0
+      ? !serverEnv.mongodbUri
+        ? Promise.resolve(
+            listDemoMemories(params.userId)
+              .filter((m) => agent.memoryIds.includes(m.id))
+              .map((mem) => `### Memory: ${mem.title}\n${mem.content}`)
           )
-          .join("\n\n");
-        gmailContextSection = `### Connected Gmail Context (Read-Only)\n${formatted}`;
-        toolCalls.push({
-          tool: "gmail_readonly_search",
-          input: "labelIds: [INBOX], maxResults: 5",
-          outputSummary: `Retrieved ${messages.length} email message(s) from ${gmailStatus.googleEmail ?? "Gmail"}.`,
-          status: "success",
-        });
-      } catch (err) {
-        const errMsg = err instanceof Error ? err.message : "Gmail retrieval failed.";
-        toolCalls.push({
-          tool: "gmail_readonly_search",
-          input: "labelIds: [INBOX], maxResults: 5",
-          outputSummary: errMsg,
-          status: "failed",
-        });
-        recordStep("Gmail tool error", errMsg);
-      }
-    } else {
-      toolCalls.push({
-        tool: "gmail_readonly_search",
-        input: "labelIds: [INBOX]",
-        outputSummary: "Gmail tool assigned, but Gmail OAuth is not connected.",
-        status: "skipped",
-      });
-      recordStep(
-        "Gmail tool skipped",
-        "Gmail tool is assigned, but no connected Gmail account is active."
-      );
-    }
+        : MemoryModel.find({
+            _id: { $in: agent.memoryIds.map((id) => new Types.ObjectId(id)) },
+            userId: new Types.ObjectId(params.userId),
+          }).then((docs) => docs.map((mem) => `### Memory: ${mem.title}\n${mem.content}`))
+      : Promise.resolve([]);
+
+  const skillsPromise: Promise<string[]> =
+    agent.skillIds.length > 0
+      ? !serverEnv.mongodbUri
+        ? Promise.resolve(
+            listDemoSkills(params.userId)
+              .filter((s) => agent.skillIds.includes(s.id))
+              .map((sk) => `### Skill: ${sk.name}\n${sk.instructionsMarkdown}`)
+          )
+        : SkillModel.find({
+            _id: { $in: agent.skillIds.map((id) => new Types.ObjectId(id)) },
+            userId: new Types.ObjectId(params.userId),
+          }).then((docs) =>
+            docs.map((sk) => `### Skill: ${sk.name}\n${sk.instructionsMarkdown}`)
+          )
+      : Promise.resolve([]);
+
+  const gmailPromise = hasGmailTool
+    ? (async (): Promise<string> => {
+        const gmailStatus = await getGmailConnectionStatus(params.userId);
+        if (!gmailStatus.connected || !serverEnv.mongodbUri || !serverEnv.googleClientId) {
+          toolCalls.push({
+            tool: "gmail_readonly_search",
+            input: "q: -in:spam -in:trash -in:sent -in:drafts, maxResults: 10",
+            outputSummary: "Gmail tool assigned, but Gmail OAuth is not connected.",
+            status: "skipped",
+          });
+          recordStep(
+            "Gmail tool skipped",
+            "Gmail tool is assigned, but no connected Gmail account is active."
+          );
+          return "";
+        }
+
+        try {
+          recordStep("Executing Gmail search", "Fetching recent messages from connected Gmail.");
+          const [messages, profile, jobApps] = await Promise.all([
+            fetchGmailInboxMessages(params.userId, 10),
+            getCandidateProfile(params.userId).catch(() => null),
+            listJobApplications(params.userId).catch(() => []),
+          ]);
+
+          const formattedEmails = messages
+            .map((m, idx) => {
+              const cleanBody = (m.bodyText || m.snippet || "")
+                .replace(/\s+/g, " ")
+                .trim()
+                .slice(0, 700);
+              return [
+                `${idx + 1}. From: ${m.from}${m.replyTo ? ` | Reply-To: ${m.replyTo}` : ""}`,
+                `Subject: ${m.subject} | Date: ${m.receivedAt.toISOString()}`,
+                `Content: ${cleanBody}`,
+              ].join("\n");
+            })
+            .join("\n\n");
+
+          const sections = [`### Connected Gmail Context (${messages.length} recent emails)\n${formattedEmails}`];
+
+          if (profile && isCandidateProfileReady(profile)) {
+            sections.push(
+              [
+                "### Saved Candidate Profile",
+                `Name: ${profile.fullName} | Email: ${profile.email} | Experience: ${profile.yearsOfExperience} yrs`,
+                profile.targetRoles.length ? `Target Roles: ${profile.targetRoles.join(", ")}` : "",
+                profile.skills.length ? `Skills: ${profile.skills.join(", ")}` : "",
+                profile.linkedinUrl ? `LinkedIn: ${profile.linkedinUrl}` : "",
+                profile.summary ? `Summary: ${profile.summary}` : "",
+              ]
+                .filter(Boolean)
+                .join("\n")
+            );
+          }
+
+          if (jobApps.length > 0) {
+            const topJobs = jobApps
+              .slice(0, 8)
+              .map(
+                (j) =>
+                  `- ${j.jobTitle} at ${j.company} (${j.matchScore}% match, status: ${j.status}${
+                    j.applicationUrl ? `, link: ${j.applicationUrl}` : j.recipientEmail ? `, email: ${j.recipientEmail}` : ""
+                  })`
+              )
+              .join("\n");
+            sections.push(`### Detected Job Openings in Job Auto-Apply\n${topJobs}`);
+          }
+
+          toolCalls.push({
+            tool: "gmail_readonly_search",
+            input: "q: -in:spam -in:trash -in:sent -in:drafts, maxResults: 10",
+            outputSummary: `Retrieved ${messages.length} email message(s) from ${gmailStatus.googleEmail ?? "Gmail"}.`,
+            status: "success",
+          });
+          return sections.join("\n\n");
+        } catch (err) {
+          const errMsg = err instanceof Error ? err.message : "Gmail retrieval failed.";
+          const cached = await listCachedEmails(params.userId).catch(() => []);
+          if (cached.length > 0) {
+            const fallbackText = cached
+              .slice(0, 10)
+              .map(
+                (m, idx) =>
+                  `${idx + 1}. From: ${m.from} | Subject: ${m.subject}\nContent: ${(m.bodyText || m.snippet || "").replace(/\s+/g, " ").slice(0, 600)}`
+              )
+              .join("\n\n");
+            toolCalls.push({
+              tool: "gmail_readonly_search",
+              input: "fallback: cached_inbox",
+              outputSummary: `Live Gmail failed (${errMsg}); used ${cached.slice(0, 10).length} cached emails.`,
+              status: "success",
+            });
+            recordStep("Gmail tool fallback", `Used ${cached.slice(0, 10).length} cached inbox emails.`);
+            return `### Cached Gmail Context\n${fallbackText}`;
+          }
+
+          toolCalls.push({
+            tool: "gmail_readonly_search",
+            input: "maxResults: 10",
+            outputSummary: errMsg,
+            status: "failed",
+          });
+          recordStep("Gmail tool error", errMsg);
+          return "";
+        }
+      })()
+    : Promise.resolve("");
+
+  const resolvedPromise = resolveLLMKeyForUser(params.userId, agent.llmConfigId);
+  const historyPromise = params.conversationId
+    ? getConversationById(params.userId, params.conversationId).catch(() => null)
+    : Promise.resolve(null);
+
+  const [memorySections, skillSections, gmailContextSection, resolved, conversationRecord] =
+    await Promise.all([
+      memoriesPromise,
+      skillsPromise,
+      gmailPromise,
+      resolvedPromise,
+      historyPromise,
+    ]);
+
+  if (memorySections.length > 0) {
+    recordStep("Retrieving assigned memory", `Loaded ${memorySections.length} assigned memory record(s).`);
+  }
+  if (skillSections.length > 0) {
+    recordStep("Loading assigned skills", `Applied ${skillSections.length} skill instruction set(s).`);
   }
 
-  // Resolve LLM API Key (saved LLM config or env var)
-  const resolved = await resolveLLMKeyForUser(params.userId, agent.llmConfigId);
   const provider = params.overrideProvider ?? resolved.provider ?? agent.provider;
   const modelName = params.overrideModel ?? resolved.modelName ?? agent.modelName;
 
@@ -432,13 +494,10 @@ export async function runUserAgent(params: {
     .filter((section) => section.trim().length > 0)
     .join("\n\n");
 
-  const historyMessages = params.conversationId
-    ? (
-        await getConversationById(params.userId, params.conversationId).catch(() => null)
-      )?.messages
-        .slice(-16)
-        .map((m) => ({ role: m.role, content: m.content })) ?? []
-    : [];
+  const historyMessages =
+    conversationRecord?.messages
+      .slice(-16)
+      .map((m) => ({ role: m.role, content: m.content })) ?? [];
 
   recordStep(
     "Generating final response",

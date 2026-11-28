@@ -11,6 +11,7 @@ const PROTECTED_PREFIXES = [
   "/skills",
   "/executions",
   "/inbox",
+  "/jobs",
   "/tasks",
   "/settings",
 ];

@@ -23,7 +23,12 @@ import type {
   LLMConnectionStatus,
   UpdateLLMConfigInput,
 } from "@/types/llm";
-import type { GmailConnectionDTO, GmailMessageDTO } from "@/types/gmail";
+import type {
+  CandidateProfileDTO,
+  GmailConnectionDTO,
+  GmailMessageDTO,
+  JobApplicationDTO,
+} from "@/types/gmail";
 
 interface DemoUserRecord extends PublicUser {
   passwordHash?: string;
@@ -44,6 +49,8 @@ interface DemoStoreState {
   tasks: Map<string, TaskDTO[]>;
   emails: Map<string, GmailMessageDTO[]>;
   gmailConnections: Map<string, GmailConnectionDTO>;
+  candidateProfiles: Map<string, CandidateProfileDTO>;
+  jobApplications: Map<string, JobApplicationDTO[]>;
 }
 
 declare global {
@@ -63,6 +70,8 @@ function getStore(): DemoStoreState {
       tasks: new Map(),
       emails: new Map(),
       gmailConnections: new Map(),
+      candidateProfiles: new Map(),
+      jobApplications: new Map(),
     };
   }
   return globalThis.__agentraDemoStore;
@@ -672,4 +681,43 @@ export function listDemoEmails(userId: string): GmailMessageDTO[] {
 
 export function saveDemoEmails(userId: string, emails: GmailMessageDTO[]): void {
   getStore().emails.set(userId, emails);
+}
+
+export function getDemoCandidateProfile(
+  userId: string
+): CandidateProfileDTO | null {
+  return getStore().candidateProfiles.get(userId) ?? null;
+}
+
+export function saveDemoCandidateProfile(
+  userId: string,
+  profile: CandidateProfileDTO
+): CandidateProfileDTO {
+  getStore().candidateProfiles.set(userId, profile);
+  return profile;
+}
+
+export function listDemoJobApplications(userId: string): JobApplicationDTO[] {
+  return getStore().jobApplications.get(userId) ?? [];
+}
+
+export function upsertDemoJobApplication(
+  userId: string,
+  item: JobApplicationDTO
+): JobApplicationDTO {
+  const store = getStore();
+  const list = store.jobApplications.get(userId) ?? [];
+  const exists = list.some(
+    (entry) =>
+      entry.id === item.id || entry.gmailMessageId === item.gmailMessageId
+  );
+  const next = exists
+    ? list.map((entry) =>
+        entry.id === item.id || entry.gmailMessageId === item.gmailMessageId
+          ? item
+          : entry
+      )
+    : [item, ...list];
+  store.jobApplications.set(userId, next);
+  return item;
 }

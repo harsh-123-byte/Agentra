@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
+  Briefcase,
   Link2,
   Loader2,
   Mail,
@@ -14,7 +16,11 @@ import { apiFetch, ApiClientError } from "@/lib/http/client";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { EmailCategoryBadge, PriorityBadge } from "@/components/ui/Badges";
 import type { AgentDTO } from "@/types/agent";
-import type { GmailConnectionDTO, GmailMessageDTO } from "@/types/gmail";
+import type {
+  GmailConnectionDTO,
+  GmailMessageDTO,
+  JobScanSummary,
+} from "@/types/gmail";
 
 function extractEmailAddress(rawFrom: string): string {
   const match = rawFrom.match(/<([^>]+)>/);
@@ -106,18 +112,21 @@ export function InboxClient() {
     setError("");
     setStatusMessage("");
     try {
-      const data = await apiFetch<{ messages: GmailMessageDTO[] }>(
-        "/api/gmail/sync",
-        {
-          method: "POST",
-          body: JSON.stringify({ maxResults: 15 }),
-        }
-      );
+      const data = await apiFetch<{
+        messages: GmailMessageDTO[];
+        jobScanSummary?: JobScanSummary;
+      }>("/api/gmail/sync", {
+        method: "POST",
+        body: JSON.stringify({ maxResults: 15 }),
+      });
       setMessages(data.messages);
       if (data.messages[0]) {
         setSelectedId(data.messages[0].id);
       }
-      setStatusMessage(`Synced ${data.messages.length} inbox messages.`);
+      const jobNote = data.jobScanSummary?.detectedJobsCount
+        ? ` Detected ${data.jobScanSummary.detectedJobsCount} job opening(s) (auto-sent: ${data.jobScanSummary.autoAppliedCount}, drafted: ${data.jobScanSummary.draftedCount}, queued: ${data.jobScanSummary.queuedCount}) — check Job Apply.`
+        : "";
+      setStatusMessage(`Synced ${data.messages.length} inbox messages.${jobNote}`);
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.message : "Failed to sync Gmail inbox."
@@ -220,6 +229,13 @@ export function InboxClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/jobs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
+          >
+            <Briefcase className="h-4 w-4 text-indigo-400" />
+            Job Auto-Apply
+          </Link>
           {connection?.connected ? (
             <>
               <button

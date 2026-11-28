@@ -37,6 +37,9 @@ export const serverEnv = {
   get googleRedirectUri(): string {
     return readEnv("GOOGLE_REDIRECT_URI") ?? `${this.appUrl}/api/auth/google/callback`;
   },
+  get cronSecret(): string | undefined {
+    return readEnv("CRON_SECRET");
+  },
 };
 
 export interface IntegrationReadiness {

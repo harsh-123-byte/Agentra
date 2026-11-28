@@ -7,6 +7,7 @@ export interface IEmailCache extends Document {
   gmailMessageId: string;
   threadId: string;
   from: string;
+  replyTo?: string;
   to: string;
   subject: string;
   snippet: string;
@@ -19,6 +20,7 @@ export interface IEmailCache extends Document {
   aiPriority?: "low" | "medium" | "high";
   suggestedReply?: string;
   analyzedByAgentId?: Types.ObjectId;
+  jobScanCompleted?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -40,6 +42,10 @@ const EmailCacheSchema = new Schema<IEmailCache>(
       required: true,
     },
     from: {
+      type: String,
+      default: "",
+    },
+    replyTo: {
       type: String,
       default: "",
     },
@@ -88,6 +94,10 @@ const EmailCacheSchema = new Schema<IEmailCache>(
     analyzedByAgentId: {
       type: Schema.Types.ObjectId,
       ref: "Agent",
+    },
+    jobScanCompleted: {
+      type: Boolean,
+      default: false,
     },
   },
   {

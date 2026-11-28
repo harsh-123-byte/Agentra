@@ -18,6 +18,8 @@ const BASE_IDENTITY_SCOPES = [
 export const GMAIL_SCOPES = [
   ...BASE_IDENTITY_SCOPES,
   "https://www.googleapis.com/auth/gmail.readonly",
+  "https://www.googleapis.com/auth/gmail.send",
+  "https://www.googleapis.com/auth/gmail.compose",
 ];
 
 export function createGoogleOAuthClient() {

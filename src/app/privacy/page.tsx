@@ -31,13 +31,16 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">2. Gmail Data &amp; Read-Only Access</h2>
+          <h2 className="text-base font-semibold text-foreground">2. Gmail Data &amp; Permissions</h2>
           <p>
             If you connect your Gmail account via Google OAuth 2.0, Agentra requests
-            read-only Gmail access (<code className="font-mono text-xs">gmail.readonly</code>)
-            solely to search, display, and analyze emails for the AI agents you explicitly configure
-            and run. Agentra never sells user data, never uses Gmail data to train public AI models,
-            and cannot send, modify, or delete your emails.
+            Gmail permissions (<code className="font-mono text-xs">gmail.readonly</code>,{" "}
+            <code className="font-mono text-xs">gmail.compose</code>, and{" "}
+            <code className="font-mono text-xs">gmail.send</code>) solely to search, display, and
+            analyze emails for the AI agents you configure, and—when you enable Job Auto-Apply or
+            explicitly click Send/Draft—to create drafts or send tailored job application emails
+            on your behalf. Agentra never sells user data, never uses Gmail data to train public
+            AI models, and never deletes emails.
           </p>
         </section>
 

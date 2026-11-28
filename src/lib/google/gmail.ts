@@ -7,6 +7,7 @@ export interface ParsedGmailMessage {
   gmailMessageId: string;
   threadId: string;
   from: string;
+  replyTo?: string;
   to: string;
   subject: string;
   snippet: string;
@@ -114,6 +115,7 @@ export async function fetchGmailInboxMessages(
           gmailMessageId: msg.id ?? ref.id,
           threadId: msg.threadId ?? ref.id,
           from: getHeader(headers, "From") || "Unknown Sender",
+          replyTo: getHeader(headers, "Reply-To") || undefined,
           to: getHeader(headers, "To") || "",
           subject: getHeader(headers, "Subject") || "(No Subject)",
           snippet: msg.snippet ?? "",

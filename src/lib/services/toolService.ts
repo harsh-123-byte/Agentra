@@ -18,32 +18,46 @@ export async function listUserToolIntegrations(
     gmailState = "failed";
   }
 
+  const hasSendScope = gmail.scopes.includes(
+    "https://www.googleapis.com/auth/gmail.send"
+  );
+
+  let errorMsg: string | undefined;
+  if (!readiness.googleOAuthConfigured) {
+    errorMsg =
+      "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set in .env.local to enable OAuth.";
+  } else if (gmail.status === "expired") {
+    errorMsg = "Gmail OAuth token expired. Reconnect your Google account.";
+  } else if (gmail.connected && !hasSendScope) {
+    errorMsg =
+      "Read-only access is active. Reconnect Gmail to grant Send & Draft permissions for Job Auto-Apply.";
+  }
+
   return [
     {
       id: "gmail",
       name: "Gmail",
       description:
-        "Read-only Gmail integration via Google OAuth 2.0 for searching threads and analyzing email content.",
+        "Gmail integration via Google OAuth 2.0 for reading emails, analyzing job openings against your Candidate Profile, and drafting or sending applications.",
       state: gmailState,
       connectedEmail: gmail.googleEmail,
       lastSyncedAt: gmail.lastSyncedAt,
-      error: !readiness.googleOAuthConfigured
-        ? "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set in .env.local to enable OAuth."
-        : gmail.status === "expired"
-          ? "Gmail OAuth token expired. Reconnect your Google account."
-          : undefined,
-      readOnly: true,
+      error: errorMsg,
+      readOnly: !hasSendScope,
       supportedCapabilities: [
-        "Search emails",
-        "Read email details",
-        "Retrieve sender and subject",
-        "Retrieve email body",
-        "Analyze email content",
+        "Search & read inbox emails",
+        "AI triage & email summarization",
+        "Detect job openings & match Candidate Profile",
+        "Create Gmail application drafts",
+        ...(hasSendScope ? ["Send approved or auto-apply emails via Gmail"] : []),
       ],
       unsupportedCapabilities: [
-        "Sending emails",
         "Deleting emails",
-        "Modifying emails",
+        "Modifying labels or inbox settings",
+        "Submitting third-party web portal forms automatically",
+        ...(!hasSendScope
+          ? ["Sending emails (reconnect Gmail to grant gmail.send)"]
+          : []),
       ],
     },
   ];

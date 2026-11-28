@@ -24,7 +24,8 @@
 Every user gets an isolated workspace where they can:
 - Create and manage custom AI agents with dedicated system instructions and model bindings.
 - Configure and live-test **Google Gemini** and **OpenAI** API keys (encrypted at rest with **AES-256-GCM**).
-- Connect their **Gmail account** via Google OAuth 2.0 with strictly read-only permissions (`gmail.readonly`).
+- Connect their **Gmail account** via Google OAuth 2.0 (`gmail.readonly`, `gmail.compose`, `gmail.send`) to analyze emails and power **Job Auto-Apply**.
+- Save a **Candidate Profile** so Agentra scans incoming job emails, writes tailored cover letters, drafts or sends recruiter replies, and queues portal links.
 - Author persistent **Memory** blocks and reusable **Markdown Skills** and attach them to multiple agents.
 - Run agents in an interactive **Playground** with live execution traces, tool-call inspection, and full execution history.
 
@@ -39,8 +40,9 @@ Every user gets an isolated workspace where they can:
 | **Agent Details** | `/agents/[id]` | Inspect Overview, Configuration (prompt, LLM, tools, memories, skills), and per-agent Execution logs. |
 | **Agent Playground** | `/agents/[id]/playground` | Chat with your agent, render Markdown responses, manage conversation threads, and inspect step-by-step **Execution Activity** & **Execution Details**. |
 | **LLM Management** | `/llms` | Add Google Gemini or OpenAI credentials, mask & encrypt API keys on the server, and run live **Test Connection** checks. |
-| **Tools Library** | `/tools` | Connect/disconnect Gmail via Google OAuth 2.0, view integration states, and review read-only capabilities vs unsupported actions. |
-| **Gmail Inbox** | `/inbox` | Sync recent Gmail messages, run AI triage/summarization, and extract follow-up tasks. |
+| **Tools Library** | `/tools` | Connect/disconnect Gmail via Google OAuth 2.0, inspect Read & Send permissions, and jump to Inbox or Job Auto-Apply. |
+| **Gmail Inbox** | `/inbox` | Sync recent Gmail messages (auto-scanning for job openings if enabled), run AI triage/summarization, and extract follow-up tasks. |
+| **Job Auto-Apply** | `/jobs` | Save your Candidate Profile, detect job openings in Gmail, match against your skills, and draft or auto-apply to recruiter emails. |
 | **Memory** | `/memory`, `/memory/[id]` | Store persistent context blocks (policies, tone, contacts) and assign/remove them across agents. |
 | **Skills** | `/skills`, `/skills/[id]` | Write Markdown playbooks with a **Write / Preview** editor (includes an **Email Management** template) and assign them to agents. |
 | **Executions** | `/executions`, `/executions/[id]` | Filter and inspect every run's original instruction, final response, LLM used, duration, token count, actual tool calls, and errors. |
@@ -101,13 +103,14 @@ User Instruction (Playground)
 4. Paste your API key from [Google AI Studio](https://aistudio.google.com/apikey) or [OpenAI Platform](https://platform.openai.com/api-keys).
 5. Click **Test Connection** to verify live connectivity before clicking **Save LLM**.
 
-### 3. Connect Your Gmail Account (`/tools`)
-1. Open **Tools** from the sidebar.
-2. Click **Connect Gmail** on the Gmail integration card.
-3. Authorize read-only Gmail access (`gmail.readonly`) on the Google consent screen.
-4. Once connected, your linked Gmail email and status (`Connected`) appear on the card, and you can inspect capabilities via **Configure** or browse synced threads on `/inbox`.
+### 3. Connect Your Gmail Account & Job Auto-Apply (`/tools` & `/jobs`)
+1. Open **Tools** from the sidebar and click **Connect Gmail** (or **Reconnect** to grant `gmail.send` / `gmail.compose` if you connected earlier with read-only scopes).
+2. Open **Job Apply** (`/jobs`) → **Candidate Profile & Auto-Apply Rules** to save your name, skills, experience/resume text, portfolio links, and preferred mode:
+   - **Draft & 1-Click Approve (Recommended):** Automatically creates Gmail drafts or queues applications for your review.
+   - **Auto-Send to Recruiter Emails:** Automatically emails verified recruiter addresses (skipping `noreply` addresses), while queuing external ATS links (`LinkedIn`, `Workday`, `Greenhouse`, etc.) with tailored cover letters and action tasks.
+3. Click **Sync & Scan Gmail** anytime (or let `/inbox` sync and the daily `/api/cron/jobs` cron run automatically).
 
-> **Read-Only Guarantee:** Agentra's Gmail tool supports searching emails, reading details, retrieving sender/subject/body, and analyzing content. Sending, deleting, and modifying emails via agents are intentionally disabled.
+> **Safety Guardrail:** Automated `noreply` senders are never emailed automatically, and external web portal applications are queued with a tailored cover letter and direct apply link rather than auto-submitting third-party forms.
 
 ### 4. Add Memory & Skills (`/memory` & `/skills`)
 - **Memory (`/memory`):** Click **Create Memory** to save persistent facts (e.g., VIP contacts, company tone, scheduling rules). Open any memory to assign/unassign it to specific agents.

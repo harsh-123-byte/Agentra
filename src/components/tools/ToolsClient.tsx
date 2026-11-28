@@ -163,7 +163,9 @@ export function ToolsClient() {
                       <div>
                         <div className="flex items-center gap-2">
                           <h2 className="text-sm font-semibold">{tool.name}</h2>
-                          <Badge tone="neutral">Read-only</Badge>
+                          <Badge tone={tool.readOnly ? "neutral" : "indigo"}>
+                            {tool.readOnly ? "Read-only" : "Read & Send"}
+                          </Badge>
                         </div>
                         <p className="mt-1 text-xs leading-relaxed text-muted">
                           {tool.description}
@@ -198,32 +200,50 @@ export function ToolsClient() {
                         Configure
                       </Button>
                       {tool.state === "connected" ? (
-                        <Link href="/inbox">
-                          <Button size="sm" variant="ghost">
-                            Open Inbox <ExternalLink className="h-3 w-3" />
-                          </Button>
-                        </Link>
+                        <>
+                          <Link href="/inbox">
+                            <Button size="sm" variant="ghost">
+                              Open Inbox <ExternalLink className="h-3 w-3" />
+                            </Button>
+                          </Link>
+                          <Link href="/jobs">
+                            <Button size="sm" variant="ghost">
+                              Job Auto-Apply <ExternalLink className="h-3 w-3" />
+                            </Button>
+                          </Link>
+                        </>
                       ) : null}
                     </div>
 
-                    {tool.state === "connected" ? (
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() => setDisconnectTarget(tool)}
-                      >
-                        <Unlink className="h-3.5 w-3.5" />
-                        Disconnect
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        loading={isConnecting}
-                        onClick={() => void handleConnectGmail(tool)}
-                      >
-                        Connect Gmail
-                      </Button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {tool.state === "connected" && tool.readOnly ? (
+                        <Button
+                          size="sm"
+                          loading={isConnecting}
+                          onClick={() => void handleConnectGmail(tool)}
+                        >
+                          Reconnect (Enable Send)
+                        </Button>
+                      ) : null}
+                      {tool.state === "connected" ? (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() => setDisconnectTarget(tool)}
+                        >
+                          <Unlink className="h-3.5 w-3.5" />
+                          Disconnect
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          loading={isConnecting}
+                          onClick={() => void handleConnectGmail(tool)}
+                        >
+                          Connect Gmail
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -236,7 +256,7 @@ export function ToolsClient() {
         open={Boolean(detailTool)}
         onClose={() => setDetailTool(null)}
         title={detailTool ? `${detailTool.name} Integration` : "Integration"}
-        description="Permissions, supported read-only capabilities, and OAuth status."
+        description="Permissions, supported capabilities, and OAuth status."
         maxWidthClass="max-w-xl"
       >
         {detailTool ? (
@@ -259,11 +279,14 @@ export function ToolsClient() {
             <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/5 p-3.5 text-xs text-indigo-200">
               <p className="flex items-center gap-1.5 font-semibold">
                 <ShieldAlert className="h-4 w-4 shrink-0" />
-                Read-Only MVP Permissions
+                {detailTool.readOnly
+                  ? "Read-Only Access Active"
+                  : "Read, Draft & Job Auto-Apply Permissions Active"}
               </p>
               <p className="mt-1 text-muted">
-                Agentra requests read-only Gmail access during agent execution so agents
-                can search and analyze email content without altering or deleting your mailbox.
+                {detailTool.readOnly
+                  ? "This Gmail connection currently has read-only scope. Reconnect Gmail to enable drafting and sending tailored job applications."
+                  : "Agentra can read inbox threads, detect matching job openings against your Candidate Profile, save Gmail drafts, and send applications when authorized."}
               </p>
             </div>
 

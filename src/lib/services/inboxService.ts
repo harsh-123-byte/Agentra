@@ -24,8 +24,11 @@ import type {
   GmailConnectionDTO,
   GmailDraftInput,
   GmailMessageDTO,
+  JobScanSummary,
 } from "@/types/gmail";
 import type { LLMProviderId } from "@/types/llm";
+import { getCandidateProfile, isCandidateProfileReady } from "./profileService";
+import { processUserEmailsForJobOpenings } from "./jobAgentService";
 
 function toEmailDTO(doc: IEmailCache): GmailMessageDTO {
   return {
@@ -33,6 +36,7 @@ function toEmailDTO(doc: IEmailCache): GmailMessageDTO {
     gmailMessageId: doc.gmailMessageId,
     threadId: doc.threadId,
     from: doc.from,
+    replyTo: doc.replyTo,
     to: doc.to,
     subject: doc.subject,
     snippet: doc.snippet,
@@ -45,6 +49,7 @@ function toEmailDTO(doc: IEmailCache): GmailMessageDTO {
     aiPriority: doc.aiPriority,
     suggestedReply: doc.suggestedReply,
     analyzedByAgentId: doc.analyzedByAgentId?.toString(),
+    jobScanCompleted: doc.jobScanCompleted,
   };
 }
 
@@ -106,8 +111,9 @@ export async function listCachedEmails(userId: string): Promise<GmailMessageDTO[
 
 export async function syncUserGmailInbox(
   userId: string,
-  maxResults = 15
-): Promise<GmailMessageDTO[]> {
+  maxResults = 15,
+  options?: { skipJobScan?: boolean }
+): Promise<{ messages: GmailMessageDTO[]; jobScanSummary?: JobScanSummary }> {
   if (!serverEnv.mongodbUri) {
     throw new AppError(
       "GMAIL_NOT_CONNECTED",
@@ -126,6 +132,7 @@ export async function syncUserGmailInbox(
         $set: {
           threadId: msg.threadId,
           from: msg.from,
+          replyTo: msg.replyTo ?? "",
           to: msg.to,
           subject: msg.subject,
           snippet: msg.snippet,
@@ -144,7 +151,19 @@ export async function syncUserGmailInbox(
     { $set: { lastSyncedAt: new Date(), status: "connected" } }
   );
 
-  return listCachedEmails(userId);
+  let jobScanSummary: JobScanSummary | undefined;
+  if (!options?.skipJobScan) {
+    const profile = await getCandidateProfile(userId);
+    if (profile.autoScanOnSync && isCandidateProfileReady(profile)) {
+      jobScanSummary = await processUserEmailsForJobOpenings(userId, {
+        onlyUnscanned: true,
+        maxEmails: 8,
+      });
+    }
+  }
+
+  const messages = await listCachedEmails(userId);
+  return { messages, jobScanSummary };
 }
 
 export async function analyzeCachedEmail(params: {

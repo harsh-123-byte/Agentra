@@ -12,8 +12,11 @@ export async function POST(request: Request) {
     const user = await requireApiUser();
     const body = await request.json().catch(() => ({}));
     const input = SyncSchema.parse(body);
-    const messages = await syncUserGmailInbox(user.id, input.maxResults ?? 15);
-    return apiOk({ messages });
+    const { messages, jobScanSummary } = await syncUserGmailInbox(
+      user.id,
+      input.maxResults ?? 15
+    );
+    return apiOk({ messages, jobScanSummary });
   } catch (error) {
     return handleRouteError(error);
   }

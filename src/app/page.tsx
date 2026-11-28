@@ -130,7 +130,17 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-border py-5 text-center text-xs text-muted">
-        Agentra · Next.js App Router · MongoDB · Gemini &amp; OpenAI
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6">
+          <span>Agentra · Next.js App Router · MongoDB · Gemini &amp; OpenAI</span>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-foreground">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-foreground">
+              Terms of Service
+            </Link>
+          </div>
+        </div>
       </footer>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   Check,
@@ -36,6 +37,7 @@ const STATE_BADGE: Record<
 
 export function ToolsClient() {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
   const [tools, setTools] = useState<ToolIntegrationDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [connectingId, setConnectingId] = useState<string | null>(null);
@@ -75,6 +77,24 @@ export function ToolsClient() {
       active = false;
     };
   }, [toast]);
+
+  useEffect(() => {
+    const gmailStatus = searchParams.get("gmail");
+    const gmailErr = searchParams.get("gmail_error");
+    if (gmailStatus === "connected") {
+      toast({
+        title: "Gmail connected",
+        description: "Your read-only Gmail integration is now active.",
+        tone: "success",
+      });
+    } else if (gmailErr) {
+      toast({
+        title: "Gmail connection failed",
+        description: `Google returned: ${gmailErr}`,
+        tone: "error",
+      });
+    }
+  }, [searchParams, toast]);
 
   async function handleConnectGmail(tool: ToolIntegrationDTO) {
     setConnectingId(tool.id);

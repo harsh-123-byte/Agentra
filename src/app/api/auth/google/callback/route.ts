@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyOAuthState } from "@/lib/auth/jwt";
-import { setSessionCookie, toPublicUser } from "@/lib/auth/session";
+import { getSessionUser, setSessionCookie, toPublicUser } from "@/lib/auth/session";
 import { serverEnv } from "@/lib/config/env";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { UserModel } from "@/lib/db/models/User";
@@ -17,9 +17,16 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const stateToken = searchParams.get("state");
 
+  const state = stateToken ? await verifyOAuthState(stateToken) : null;
+  const errorRedirectPath =
+    state?.mode === "connect_gmail" ? "/tools" : "/login";
+
   if (oauthError) {
     return NextResponse.redirect(
-      new URL(`/login?error=${encodeURIComponent(oauthError)}`, baseUrl)
+      new URL(
+        `${errorRedirectPath}?${state?.mode === "connect_gmail" ? "gmail_error" : "error"}=${encodeURIComponent(oauthError)}`,
+        baseUrl
+      )
     );
   }
 
@@ -27,7 +34,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=missing_oauth_params", baseUrl));
   }
 
-  const state = await verifyOAuthState(stateToken);
   if (!state) {
     return NextResponse.redirect(new URL("/login?error=invalid_oauth_state", baseUrl));
   }
@@ -43,6 +49,13 @@ export async function GET(request: NextRequest) {
     await connectToDatabase();
 
     if (state.mode === "connect_gmail" && state.userId) {
+      const currentUser = await getSessionUser();
+      if (!currentUser || currentUser.id !== state.userId) {
+        return NextResponse.redirect(
+          new URL("/login?error=session_mismatch", baseUrl)
+        );
+      }
+
       await saveGmailConnectionTokens({
         userId: state.userId,
         googleEmail: profile.email,
@@ -84,6 +97,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", baseUrl));
   } catch (error) {
     console.error("[Agentra Google OAuth Callback Error]", error);
-    return NextResponse.redirect(new URL("/login?error=oauth_callback_failed", baseUrl));
+    return NextResponse.redirect(
+      new URL(
+        `${errorRedirectPath}?${state.mode === "connect_gmail" ? "gmail_error" : "error"}=oauth_callback_failed`,
+        baseUrl
+      )
+    );
   }
 }
